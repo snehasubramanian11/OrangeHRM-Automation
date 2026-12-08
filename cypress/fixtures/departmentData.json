@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Quality Assurance",
+    "description": "Software testing department"
+  },
+  {
+    "name": "Development",
+    "description": "Software development department"
+  },
+  {
+    "name": "Human Resources",
+    "description": "Employee management department"
+  }
+]

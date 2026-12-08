@@ -1,0 +1,55 @@
+
+{
+  "validUser": {
+    "username": "Admin",
+    "password": "admin123"
+  },
+  "invalidUser": {
+    "username": "InvalidUser123",
+    "password": "WrongPassword123"
+  },
+  "invalidUsername": {
+    "username": "WrongAdmin",
+    "password": "admin123"
+  },
+  "invalidPassword": {
+    "username": "Admin",
+    "password": "WrongPassword123"
+  },
+  "emptyUser": {
+    "username": "",
+    "password": ""
+  },
+  "usernameOnly": {
+    "username": "Admin",
+    "password": ""
+  },
+  "passwordOnly": {
+    "username": "",
+    "password": "admin123"
+  },
+  "specialCharacterUser": {
+    "username": "!@#$%^&*()",
+    "password": "admin123"
+  },
+  "specialCharacterPassword": {
+    "username": "Admin",
+    "password": "!@#$%^&*()"
+  },
+  "sqlInjectionUsername": {
+    "username": "' OR '1'='1",
+    "password": "admin123"
+  },
+  "sqlInjectionPassword": {
+    "username": "Admin",
+    "password": "' OR '1'='1"
+  },
+  "xssUsername": {
+    "username": "<script>alert(1)</script>",
+    "password": "admin123"
+  },
+  "spacesUsername": {
+    "username": " Admin ",
+    "password": "admin123"
+  }
+}

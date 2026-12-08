@@ -1,0 +1,23 @@
+{
+  "name": "orangehrm-automation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "test:login": "cypress run --spec cypress/e2e/login.cy.js",
+    "test:employee": "cypress run --spec cypress/e2e/employee.cy.js",
+    "test:department": "cypress run --spec cypress/e2e/department.cy.js",
+    "test:all": "cypress run"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "cypress": "^16.2.1",
+    "cypress-mochawesome-reporter": "^5.0.0"
+  }
+}
