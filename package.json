@@ -9,7 +9,9 @@
     "test:login": "cypress run --spec cypress/e2e/login.cy.js",
     "test:employee": "cypress run --spec cypress/e2e/employee.cy.js",
     "test:department": "cypress run --spec cypress/e2e/department.cy.js",
-    "test:all": "cypress run"
+    "test:all": "cypress run",
+     "report:merge": "mochawesome-merge \"cypress/reports/mochawesome/*.json\" -o cypress/reports/merged-report.json",
+    "report:html": "marge cypress/reports/merged-report.json --reportDir cypress/reports/final --reportFilename OrangeHRM-Complete-Report --inline"
   },
   "keywords": [],
   "author": "",
@@ -18,6 +20,9 @@
   "devDependencies": {
     "axe-core": "^4.14.1",
     "cypress": "^16.2.1",
-    "cypress-mochawesome-reporter": "^5.0.0"
+    "cypress-mochawesome-reporter": "^5.0.0",
+    "mochawesome-merge": "^5.1.1",
+    "mochawesome-report-generator": "^6.3.2",
+    "rimraf": "^6.1.4"
   }
 }

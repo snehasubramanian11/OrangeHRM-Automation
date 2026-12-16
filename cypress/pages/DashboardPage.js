@@ -62,8 +62,14 @@ class DashboardPage {
             .click();
 
         cy.url().should('include', '/pim/');
-    }
+        cy.get('body').then(($body) => {
+    cy.log('PIM page content:');
 
+    cy.get('h5').each(($heading) => {
+        cy.log($heading.text());
+    });
+});
+    }
     clickAdmin() {
         cy.contains('.oxd-main-menu-item', 'Admin')
             .should('be.visible')
@@ -73,24 +79,79 @@ class DashboardPage {
     }
 
     logout() {
-        cy.get(this.userDropdown)
-            .should('be.visible')
-            .click();
+    cy.get('.oxd-userdropdown-tab')
+        .should('be.visible')
+        .click()
 
-        cy.contains('a', 'Logout')
+    cy.contains('.oxd-userdropdown-link', 'Logout')
+        .should('be.visible')
+        .click()
+}
+
+verifyLoginPage() {
+    cy.get('input[name="username"]')
+        .should('be.visible')
+
+    cy.get('input[name="password"]')
+        .should('be.visible')
+
+    cy.get('button[type="submit"]')
+        .should('be.visible')
+}
+
+    searchDashboardMenu(menuName) {
+        cy.get('input[placeholder="Search"]')
             .should('be.visible')
-            .click();
+            .clear()
+            .type(menuName);
+
+        cy.contains('.oxd-main-menu-item', menuName)
+            .should('be.visible');
     }
 
-    verifyLoginPage() {
+    verifyProfileDropdown() {
+        cy.get('.oxd-userdropdown-tab')
+            .should('be.visible')
+            .click();
+
+        cy.get('.oxd-userdropdown-link')
+            .should('be.visible');
+    }
+
+    verifySessionExpiration() {
+        cy.clearCookies();
+
+        cy.visit('/web/index.php/dashboard/index');
+
         cy.url().should('include', '/auth/login');
 
         cy.get('input[name="username"]')
             .should('be.visible');
+    }
 
-        cy.get('input[name="password"]')
+    verifyDistributionCharts() {
+        cy.contains('Employee Distribution by Sub Unit')
+            .should('be.visible');
+
+        cy.contains('Employee Distribution by Location')
             .should('be.visible');
     }
+
+    verifyQuickLaunchOptions() {
+        const options = [
+            'Assign Leave',
+            'Leave List',
+            'Timesheets',
+            'Apply Leave',
+            'My Leave',
+            'My Timesheet'
+        ];
+
+        options.forEach((option) => {
+            cy.contains(option).should('be.visible');
+        });
+    }
+
 }
 
 export default DashboardPage;

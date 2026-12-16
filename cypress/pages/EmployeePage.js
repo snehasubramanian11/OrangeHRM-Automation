@@ -1,241 +1,318 @@
+
 class EmployeePage {
+    selectors = {
+        pimMenu: '.oxd-main-menu-item',
+        employeeInformation: 'h5',
+        addEmployeeLink: 'a.oxd-topbar-body-nav-tab-item',
+        addEmployeeTitle: 'h6.orangehrm-main-title',
+        firstName: 'input[name="firstName"]',
+        middleName: 'input[name="middleName"]',
+        lastName: 'input[name="lastName"]',
+        saveButton: 'button[type="submit"]',
+        employeeNameLabel: 'label',
+        autocompleteOption: '.oxd-autocomplete-option',
+        searchButton: 'button[type="submit"]',
+        resetButton: 'button[type="reset"]',
+        tableRows: '.oxd-table-body .oxd-table-row',
+        toast: '.oxd-toast',
+        loader: '.oxd-form-loader'
+    };
 
-    firstName = '[name="firstName"]';
-    middleName = '[name="middleName"]';
-    lastName = '[name="lastName"]';
-    saveButton = 'button[type="submit"]';
-openPIM() {
-    cy.get('a.oxd-main-menu-item')
-        .contains('PIM')
-        .should('be.visible')
-        .click();
+    openPIM() {
+        cy.get(this.selectors.pimMenu)
+            .contains('PIM')
+            .click();
 
-    cy.url({ timeout: 20000 })
-        .should('include', '/pim/viewEmployeeList');
-
-    cy.contains('h5', 'Employee Information', {
-        timeout: 20000
-    }).should('be.visible');
-}
-
-   
-clickAddEmployee() {
-    cy.contains('a', 'Add Employee', {
-        timeout: 15000
-    })
-        .should('be.visible')
-        .click();
-
-    cy.url({ timeout: 15000 })
-        .should('include', '/pim/addEmployee');
-
-    cy.contains('h6', 'Add Employee')
-        .should('be.visible');
-}
-    verifyAddEmployeePage() {
-        cy.contains('h6', 'Add Employee')
-            .should('be.visible');
-
-        cy.get(this.firstName).should('be.visible');
-        cy.get(this.middleName).should('be.visible');
-        cy.get(this.lastName).should('be.visible');
-
-        cy.contains('button', 'Save')
-            .should('be.visible');
-    }
-
-    enterEmployeeDetails(employee) {
-        cy.get(this.firstName).clear();
-
-        if (employee.firstName) {
-            cy.get(this.firstName).type(employee.firstName);
-        }
-
-        cy.get(this.middleName).clear();
-
-        if (employee.middleName) {
-            cy.get(this.middleName).type(employee.middleName);
-        }
-
-        cy.get(this.lastName).clear();
-
-        if (employee.lastName) {
-            cy.get(this.lastName).type(employee.lastName);
-        }
-    }
-
-   saveEmployee() {
-    cy.intercept('POST', '**/api/v2/pim/employees').as('createEmployee');
-
-    cy.contains('button', 'Save')
-        .should('be.visible')
-        .and('be.enabled')
-        .click();
-
-    cy.wait('@createEmployee', { timeout: 15000 }).then((interception) => {
-        expect(interception.response.statusCode).to.be.oneOf([200, 201]);
-    });
-
-    cy.get('.oxd-toast', { timeout: 15000 })
-        .should('be.visible')
-        .and('contain.text', 'Successfully Saved');
-}
-
-    verifyEmployeeSaved() {
-    cy.get('body').then(($body) => {
-        if ($body.find('.oxd-toast').length > 0) {
-            cy.get('.oxd-toast')
-                .should('be.visible')
-                .and('contain.text', 'Successfully Saved');
-        } else {
-            cy.get('.oxd-form')
-                .should('be.visible')
-                .then(($form) => {
-                    cy.log('Employee was not saved. Checking form validation errors.');
-
-                    cy.wrap($form)
-                        .find('.oxd-input-field-error-message')
-                        .then(($errors) => {
-                            if ($errors.length > 0) {
-                                cy.log('Form validation errors: ' + $errors.text());
-                            }
-                        });
-                });
-
-            throw new Error('Employee save confirmation was not displayed. Check form validation errors.');
-        }
-    });
-}
-
-    verifyFirstNameRequired() {
-        cy.get(this.firstName)
-            .closest('.oxd-input-group')
-            .contains('Required')
-            .should('be.visible');
-    }
-
-    verifyLastNameRequired() {
-        cy.get(this.lastName)
-            .closest('.oxd-input-group')
-            .contains('Required')
-            .should('be.visible');
-    }
-
-    verifyRequiredValidation() {
-        this.verifyFirstNameRequired();
-        this.verifyLastNameRequired();
-    }
-
-    createEmployee(employee) {
-        this.openPIM();
-        this.clickAddEmployee();
-        this.enterEmployeeDetails(employee);
-        this.saveEmployee();
-        this.verifyEmployeeSaved();
-    }
-
-    openEmployeeList() {
-        this.openPIM();
+        cy.url({ timeout: 20000 })
+            .should('include', '/pim/viewEmployeeList');
 
         cy.contains('h5', 'Employee Information')
             .should('be.visible');
     }
 
-    searchEmployeeByName(employeeName) {
+    openEmployeeList() {
+        cy.visit('/web/index.php/pim/viewEmployeeList');
+
+        cy.url({ timeout: 20000 })
+            .should('include', '/pim/viewEmployeeList');
+
+        cy.contains('h5', 'Employee Information')
+            .should('be.visible');
+    }
+
+    clickAddEmployee() {
+        this.openEmployeeList();
+
+        cy.contains('a', 'Add Employee')
+            .should('be.visible')
+            .click();
+
+        cy.url({ timeout: 20000 })
+            .should('include', '/pim/addEmployee');
+
+        cy.contains('h6', 'Add Employee')
+            .should('be.visible');
+
+        this.waitForForm();
+    }
+
+    waitForForm() {
+        cy.get(this.selectors.loader, { timeout: 20000 })
+            .should('not.exist');
+
+        cy.get(this.selectors.firstName)
+            .should('be.visible')
+            .and('be.enabled');
+    }
+
+    verifyAddEmployeePage() {
+        cy.contains('h6', 'Add Employee')
+            .should('be.visible');
+
+        cy.get(this.selectors.firstName)
+            .should('be.visible');
+
+        cy.get(this.selectors.middleName)
+            .should('be.visible');
+
+        cy.get(this.selectors.lastName)
+            .should('be.visible');
+
+        cy.contains('button', 'Save')
+            .should('be.visible')
+            .and('be.enabled');
+
+        cy.contains('button', 'Cancel')
+            .should('be.visible');
+    }
+
+    clearEmployeeDetails() {
+        this.waitForForm();
+
+        cy.get(this.selectors.firstName).clear();
+        cy.get(this.selectors.middleName).clear();
+        cy.get(this.selectors.lastName).clear();
+    }
+
+    enterEmployeeDetails(firstName, middleName, lastName) {
+        this.waitForForm();
+
+        cy.get(this.selectors.firstName).clear();
+
+        if (firstName) {
+            cy.get(this.selectors.firstName).type(firstName);
+        }
+
+        cy.get(this.selectors.middleName).clear();
+
+        if (middleName) {
+            cy.get(this.selectors.middleName).type(middleName);
+        }
+
+        cy.get(this.selectors.lastName).clear();
+
+        if (lastName) {
+            cy.get(this.selectors.lastName).type(lastName);
+        }
+    }
+
+    saveEmployee() {
+        cy.intercept({
+            method: 'POST',
+            pathname: '/web/index.php/api/v2/pim/employees'
+        }).as('createEmployee');
+
+        cy.contains('button', 'Save')
+            .should('be.visible')
+            .and('be.enabled')
+            .click();
+
+        cy.wait('@createEmployee', { timeout: 30000 })
+            .then(({ response }) => {
+                expect(response.statusCode).to.be.oneOf([200, 201]);
+            });
+
+        this.verifyEmployeeSaved();
+    }
+
+    verifyEmployeeSaved() {
+        cy.get(this.selectors.toast, { timeout: 20000 })
+            .should('be.visible')
+            .and('contain.text', 'Successfully Saved');
+    }
+
+    verifyRequiredFieldErrors() {
+        cy.get('.oxd-input-field-error-message')
+            .should('be.visible')
+            .and('contain.text', 'Required');
+    }
+
+    searchEmployee(employeeName) {
+        this.openEmployeeList();
+
+        cy.intercept({
+            method: 'GET',
+            pathname: '/web/index.php/api/v2/pim/employees',
+            query: {
+                nameOrId: employeeName,
+                includeEmployees: 'onlyCurrent'
+            }
+        }).as('employeeSearch');
+
         cy.contains('label', 'Employee Name')
-            .parent()
-            .parent()
+            .closest('.oxd-input-group')
+            .find('input')
+            .should('be.visible')
+            .clear()
+            .type(employeeName);
+
+        cy.wait('@employeeSearch', { timeout: 20000 });
+
+        cy.get(this.selectors.autocompleteOption, {
+            timeout: 15000
+        }).should('be.visible');
+
+        cy.contains(this.selectors.autocompleteOption, employeeName)
+            .should('be.visible')
+            .click();
+
+        cy.contains('button', 'Search')
+            .should('be.enabled')
+            .click();
+
+        cy.get(this.selectors.tableRows, { timeout: 20000 })
+            .should('be.visible');
+    }
+
+    verifyEmployeeInResults(employeeName) {
+        cy.get(this.selectors.tableRows)
+            .should('contain.text', employeeName);
+    }
+
+    searchInvalidEmployee(employeeName) {
+        this.openEmployeeList();
+
+        cy.intercept({
+            method: 'GET',
+            pathname: '/web/index.php/api/v2/pim/employees',
+            query: {
+                nameOrId: employeeName,
+                includeEmployees: 'onlyCurrent'
+            }
+        }).as('invalidEmployeeSearch');
+
+        cy.contains('label', 'Employee Name')
+            .closest('.oxd-input-group')
             .find('input')
             .clear()
             .type(employeeName);
 
-        cy.get('.oxd-autocomplete-option')
-            .contains(employeeName)
-            .should('be.visible')
-            .click();
+        cy.wait('@invalidEmployeeSearch', { timeout: 20000 });
 
-        cy.contains('button', 'Search')
-            .click();
+        cy.get(this.selectors.autocompleteOption, {
+            timeout: 15000
+        }).should('contain.text', 'No Records Found');
+
+        cy.contains('button', 'Search').click();
+
+        cy.contains('.oxd-table-body', 'No Records Found', {
+            timeout: 20000
+        }).should('be.visible');
     }
 
-    searchEmployeeById(employeeId) {
-        cy.contains('label', 'Employee Id')
-            .parent()
-            .parent()
+    resetEmployeeSearch() {
+        this.openEmployeeList();
+
+        cy.contains('label', 'Employee Name')
+            .closest('.oxd-input-group')
             .find('input')
-            .clear()
-            .type(employeeId);
-        cy.contains('button', 'Search')
-            .click();
-    }
-    verifyEmployeeInList(employeeName) {
-        cy.contains('.oxd-table-card', employeeName)
-            .should('be.visible');
-    }
-    searchEmployeeWithoutSuggestion(employeeName) {
-    cy.contains('label', 'Employee Name')
-        .closest('.oxd-input-group')
-        .find('input')
-        .should('have.length', 1)
-        .should('be.visible')
-        .and('be.enabled')
-        .clear()
-        .type(employeeName);
+            .type('TestEmployee');
 
-    cy.get('.oxd-autocomplete-option')
-        .should('not.exist');
-
-    cy.contains('button', 'Search')
-        .should('be.enabled')
-        .click();
-
-    cy.contains('.oxd-table-body', 'No Records Found', {
-        timeout: 20000
-    }).should('be.visible');
-}
-    verifyNoEmployeeFound() {
-        cy.contains('No Records Found')
-            .should('be.visible');
-    }
-    clearSearch() {
         cy.contains('button', 'Reset')
+            .should('be.enabled')
+            .click();
+
+        cy.contains('label', 'Employee Name')
+            .closest('.oxd-input-group')
+            .find('input')
+            .should('have.value', '');
+    }
+
+    editEmployee(employeeName, updatedFirstName) {
+        this.searchEmployee(employeeName);
+
+        cy.get(this.selectors.tableRows)
+            .contains(employeeName)
+            .closest('.oxd-table-row')
+            .within(() => {
+                cy.get('i.bi-pencil-fill')
+                    .should('be.visible')
+                    .click();
+            });
+
+        cy.url({ timeout: 20000 })
+            .should('include', '/pim/viewPersonalDetails/');
+
+        cy.get(this.selectors.firstName, { timeout: 20000 })
             .should('be.visible')
-            .click();
-    }
-    editEmployeeFromList(employeeName) {
-        cy.contains('.oxd-table-card', employeeName)
-            .find('button')
-            .first()
-            .click();
-        cy.contains('h6', 'Personal Details')
-            .should('be.visible');
-    }
-    updateFirstName(newFirstName) {
-        cy.get(this.firstName)
             .clear()
-            .type(newFirstName);
+            .type(updatedFirstName);
+
         cy.contains('button', 'Save')
+            .first()
+            .should('be.enabled')
             .click();
-        cy.get('.oxd-toast')
+
+        cy.get(this.selectors.toast, { timeout: 20000 })
             .should('be.visible')
-            .and('contain', 'Successfully Updated');
+            .and('contain.text', 'Successfully Updated');
     }
-   deleteEmployeeFromList(employeeName) {
-    cy.contains('.oxd-table-card', employeeName)
-        .should('be.visible')
-        .within(() => {
-            cy.get('button')
-                .last()
-                .click();
-        });
 
-    cy.contains('button', 'Yes, Delete')
-        .should('be.visible')
-        .click();
+    deleteEmployee(employeeName) {
+        this.searchEmployee(employeeName);
 
-    cy.get('.oxd-toast')
-        .should('be.visible')
-        .and('contain', 'Successfully Deleted');
+        cy.get(this.selectors.tableRows)
+            .contains(employeeName)
+            .closest('.oxd-table-row')
+            .within(() => {
+                cy.get('i.bi-trash')
+                    .should('be.visible')
+                    .click();
+            });
+
+        cy.get('.oxd-dialog-container')
+            .should('be.visible');
+
+        cy.contains('button', 'Yes, Delete')
+            .should('be.enabled')
+            .click();
+
+        cy.get(this.selectors.toast, { timeout: 20000 })
+            .should('be.visible')
+            .and('contain.text', 'Successfully Deleted');
+    }
+
+    generateEmployeeData(prefix = 'QA') {
+        const unique = Date.now();
+
+        return {
+            firstName: `${prefix}_${unique}`,
+            middleName: 'Automation',
+            lastName: 'Tester'
+        };
+    }
+
+    createEmployee(employee) {
+        this.clickAddEmployee();
+
+        this.enterEmployeeDetails(
+            employee.firstName,
+            employee.middleName,
+            employee.lastName
+        );
+
+        this.saveEmployee();
+    }
 }
-}
+
 export default EmployeePage;

@@ -24,10 +24,11 @@ class LoginPage {
         cy.get(this.loginButton).click();
     }
     login(username, password) {
-        this.enterUsername(username);
-        this.enterPassword(password);
-        this.clickLogin();
-    }
+    this.visit();
+    this.enterUsername(username);
+    this.enterPassword(password);
+    this.clickLogin();
+}
    
 verifyLoginError() {
     cy.get('.oxd-alert-content-text', {

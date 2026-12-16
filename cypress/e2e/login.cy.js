@@ -4,8 +4,9 @@ describe('OrangeHRM - Login Module Test Suite', () => {
     const loginPage = new LoginPage();
     const dashboardPage = new DashboardPage();
     beforeEach(() => {
-        loginPage.visit();
-    });
+    loginPage.visit()
+    loginPage.verifyLoginPage()
+})
     it('TC01 - Verify login with valid credentials', () => {
 
         cy.fixture('loginData').then((data) => {
@@ -20,17 +21,11 @@ describe('OrangeHRM - Login Module Test Suite', () => {
     });
 
     it('TC02 - Verify successful login redirects to dashboard URL', () => {
+        loginPage.login('Admin', 'admin123')
 
-        cy.fixture('loginData').then((data) => {
+        cy.url().should('include', '/dashboard/index')
+    })
 
-            loginPage.login(
-                data.validUser.username,
-                data.validUser.password
-            );
-
-            cy.url().should('include', '/dashboard/index');
-        });
-    });
     it('TC03 - Verify login with invalid username and password', () => {
 
         cy.fixture('loginData').then((data) => {
@@ -123,9 +118,7 @@ describe('OrangeHRM - Login Module Test Suite', () => {
         });
     });
     it('TC10 - Verify SQL injection in username field', () => {
-
         cy.fixture('loginData').then((data) => {
-
             loginPage.login(
                 data.sqlInjectionUsername.username,
                 data.sqlInjectionUsername.password
@@ -227,16 +220,16 @@ describe('OrangeHRM - Login Module Test Suite', () => {
         loginPage.verifyLoginPage();
     });
     it('TC21 - Verify logout after successful login', () => {
-        cy.fixture('loginData').then((data) => {
-            loginPage.login(
-                data.validUser.username,
-                data.validUser.password
-            );
-            dashboardPage.verifyDashboard();
-            dashboardPage.logout();
-            dashboardPage.verifyLoginPage();
-        });
-    });
+
+    loginPage.login('Admin', 'admin123')
+
+    dashboardPage.verifyDashboard()
+
+    dashboardPage.logout()
+
+    dashboardPage.verifyLoginPage()
+
+})
     it('TC22 - Verify dashboard is inaccessible after logout', () => {
         cy.fixture('loginData').then((data) => {
             loginPage.login(
@@ -268,51 +261,45 @@ it('TC23 - Verify application behavior when network fails during login', () => {
     
 it('TC24 - Verify application handles multiple invalid login attempts', () => {
 
-    const username = 'InvalidUser123';
-    const password = 'WrongPassword123';
+    const invalidUsername = 'InvalidUser123'
+    const invalidPassword = 'WrongPassword123'
 
-    for (let i = 1; i <= 3; i++) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
 
-        cy.log(`Invalid login attempt: ${i}`);
+        cy.log(`Invalid login attempt: ${attempt}`)
 
-        // Enter username
         cy.get('input[name="username"]')
             .should('be.visible')
-            .and('be.enabled');
+            .and('be.enabled')
+            .clear()
 
-        cy.get('input[name="username"]').clear();
+        cy.get('input[name="username"]')
+            .type(invalidUsername)
 
-        cy.get('input[name="username"]').type(username);
-
-        // Enter password
         cy.get('input[name="password"]')
             .should('be.visible')
-            .and('be.enabled');
+            .and('be.enabled')
+            .clear()
 
-        cy.get('input[name="password"]').clear();
+        cy.get('input[name="password"]')
+            .type(invalidPassword)
 
-        cy.get('input[name="password"]').type(password);
-
-        // Click login
         cy.get('button[type="submit"]')
-            .should('be.enabled')
-            .click();
+            .should('be.visible')
+            .and('be.enabled')
 
-        // Verify invalid credentials message
+        cy.get('button[type="submit"]')
+            .click()
+
         cy.get('.oxd-alert-content-text')
             .should('be.visible')
-            .and('contain.text', 'Invalid credentials');
+            .and('contain.text', 'Invalid credentials')
 
-        cy.log(`Invalid login attempt ${i} completed`);
+        cy.log(`Invalid login attempt ${attempt} completed`)
 
-        // Verify login form is available for another attempt
-        if (i < 3) {
-            cy.get('input[name="username"]')
-                .should('be.visible')
-                .and('be.enabled');
-        }
+        cy.get('input[name="username"]')
+            .should('be.visible')
     }
 
-});
-
+})
 });

@@ -1,0 +1,16 @@
+
+services:
+  orangehrm-cypress:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: orangehrm-automation
+
+    volumes:
+      - ./cypress/screenshots:/app/cypress/screenshots
+      - ./cypress/videos:/app/cypress/videos
+      - ./cypress/reports:/app/cypress/reports
+
+    environment:
+      CYPRESS_baseUrl: https://opensource-demo.orangehrmlive.com

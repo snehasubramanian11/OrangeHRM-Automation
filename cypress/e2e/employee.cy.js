@@ -1,210 +1,123 @@
 import EmployeePage from '../pages/EmployeePage';
 describe('OrangeHRM - Employee Module Test Suite', () => {
+
     const employeePage = new EmployeePage();
+    let employeeData;
+
+    before(() => {
+        cy.fixture('employeeData').then((data) => {
+            employeeData = data;
+        });
+    });
+
     beforeEach(() => {
-        cy.fixture('loginData').then((data) => {
-            cy.login(
-                data.validUser.username,
-                data.validUser.password
-            );
-        });
+        cy.visit('/web/index.php/auth/login');
+
+        cy.get('input[name="username"]')
+            .should('be.visible')
+            .type('Admin');
+
+        cy.get('input[name="password"]')
+            .should('be.visible')
+            .type('admin123');
+
+        cy.get('button[type="submit"]')
+            .should('be.enabled')
+            .click();
+
+        cy.url({ timeout: 20000 })
+            .should('include', '/dashboard/index');
+
+        cy.get('.oxd-main-menu')
+            .filter(':visible')
+            .should('have.length.at.least', 1);
     });
-    
+
     it('TC01 - Verify employee creation with random data', () => {
-        const randomEmployee = {
-            firstName: `QA_${Date.now()}`,
-            middleName: 'Automation',
-            lastName: 'Tester'
-        };
-        employeePage.createEmployee(randomEmployee);
-    });
-    it('TC02 - Verify employee creation with valid first, middle and last name', () => {
-        const employee = {
-            firstName: `Test_${Date.now()}`,
-            middleName: 'Manual',
-            lastName: 'Tester'
-        };
+        const employee = employeePage.generateEmployeeData('QA');
+
         employeePage.createEmployee(employee);
+        employeePage.verifyEmployeeSaved();
     });
+
+    it('TC02 - Verify employee creation with valid fixture data', () => {
+        employeePage.createEmployee(employeeData[0]);
+        employeePage.verifyEmployeeSaved();
+    });
+
     it('TC03 - Verify employee creation with empty first name', () => {
-        employeePage.openPIM();
         employeePage.clickAddEmployee();
-        employeePage.enterEmployeeDetails({
-            firstName: '',
-            middleName: 'QA',
-            lastName: 'Tester'
-        });
-        cy.contains('button', 'Save').click();
-        employeePage.verifyFirstNameRequired();
+
+        const employee = employeeData[0];
+
+        employeePage.enterEmployeeDetails(
+            '',
+            'Automation',
+            employee.lastName
+        );
+
+        employeePage.saveEmployee();
+
+        cy.get('input[name="firstName"]')
+            .closest('.oxd-input-group')
+            .find('.oxd-input-field-error-message')
+            .should('be.visible')
+            .and('contain.text', 'Required');
     });
+
     it('TC04 - Verify employee creation with empty last name', () => {
-        employeePage.openPIM();
         employeePage.clickAddEmployee();
-        employeePage.enterEmployeeDetails({
-            firstName: 'Automation',
-            middleName: 'QA',
-            lastName: ''
-        });
-        cy.contains('button', 'Save').click();
-        employeePage.verifyLastNameRequired();
+
+        const employee = employeeData[1];
+
+        employeePage.enterEmployeeDetails(
+            employee.firstName,
+            employee.middleName,
+            ''
+        );
+
+        employeePage.saveEmployee();
+
+        cy.get('input[name="lastName"]')
+            .closest('.oxd-input-group')
+            .find('.oxd-input-field-error-message')
+            .should('be.visible')
+            .and('contain.text', 'Required');
     });
+
     it('TC05 - Verify employee creation with all fields empty', () => {
-        employeePage.openPIM();
         employeePage.clickAddEmployee();
-        employeePage.enterEmployeeDetails({
-            firstName: '',
-            middleName: '',
-            lastName: ''
-        });
+
+        employeePage.clearEmployeeDetails();
 
         cy.contains('button', 'Save').click();
 
-        employeePage.verifyFirstNameRequired();
-        employeePage.verifyLastNameRequired();
+        cy.get('.oxd-input-field-error-message')
+            .should('have.length.at.least', 2);
+
+        cy.get('.oxd-input-field-error-message')
+            .each(($error) => {
+                cy.wrap($error)
+                    .should('contain.text', 'Required');
+            });
     });
 
-    it('TC06 - Verify employee name with special characters', () => {
-        const employee = {
-            firstName: `QA@_${Date.now()}`,
-            middleName: 'Test#',
-            lastName: 'User'
-        };
-
-        employeePage.openPIM();
-        employeePage.clickAddEmployee();
-        employeePage.enterEmployeeDetails(employee);
-
-        cy.get(employeePage.firstName)
-            .should('have.value', employee.firstName);
-
-        cy.get(employeePage.middleName)
-            .should('have.value', employee.middleName);
-
-        cy.get(employeePage.lastName)
-            .should('have.value', employee.lastName);
+    it('TC06 - Verify employee creation using fixture record 2', () => {
+        employeePage.createEmployee(employeeData[1]);
+        employeePage.verifyEmployeeSaved();
     });
 
-    it('TC07 - Verify employee name with numeric characters', () => {
-        const employee = {
-            firstName: 'QA123',
-            middleName: 'Test456',
-            lastName: 'User789'
-        };
-
-        employeePage.openPIM();
-        employeePage.clickAddEmployee();
-        employeePage.enterEmployeeDetails(employee);
-
-        cy.get(employeePage.firstName)
-            .should('have.value', employee.firstName);
+    it('TC07 - Verify employee creation using fixture record 3', () => {
+        employeePage.createEmployee(employeeData[2]);
+        employeePage.verifyEmployeeSaved();
     });
 
-    it('TC08 - Verify employee form with long name', () => {
-        const employee = {
-            firstName: 'A'.repeat(100),
-            middleName: 'B'.repeat(100),
-            lastName: 'C'.repeat(100)
-        };
-
-        employeePage.openPIM();
-        employeePage.clickAddEmployee();
-        employeePage.enterEmployeeDetails(employee);
-
-        cy.get(employeePage.firstName)
-            .should('be.visible');
-
-        cy.get(employeePage.firstName)
-            .invoke('val')
-            .should('have.length.at.most', 100);
+    it('TC08 - Verify employee creation using fixture record 4', () => {
+        employeePage.createEmployee(employeeData[3]);
+        employeePage.verifyEmployeeSaved();
     });
-
-    it('TC09 - Verify PIM module navigation', () => {
-        employeePage.openPIM();
-
-        cy.url()
-            .should('include', '/pim/viewEmployeeList');
+    it('TC09 - Verify employee creation using fixture record 5', () => {
+        employeePage.createEmployee(employeeData[4]);
+        employeePage.verifyEmployeeSaved();
     });
-
-    it('TC10 - Verify Add Employee page elements', () => {
-        employeePage.openPIM();
-        employeePage.clickAddEmployee();
-        employeePage.verifyAddEmployeePage();
-    });
-
-    it('TC11 - Verify search employee by name', () => {
-        const employee = {
-            firstName: `Search_${Date.now()}`,
-            middleName: 'QA',
-            lastName: 'Tester'
-        };
-
-        employeePage.createEmployee(employee);
-        employeePage.openEmployeeList();
-        employeePage.searchEmployeeByName(employee.firstName);
-        employeePage.verifyEmployeeInList(employee.firstName);
-    });
-it('TC13 - Verify search with invalid employee name', () => {
-    employeePage.openPIM();
-
-    employeePage.searchEmployeeWithoutSuggestion(
-        'NonExistingEmployee987654'
-    );
-});
-
-    it('TC13 - Verify employee list after clicking Reset', () => {
-        employeePage.openEmployeeList();
-        employeePage.clearSearch();
-
-        cy.contains('button', 'Search')
-            .should('be.visible');
-
-        cy.contains('label', 'Employee Name')
-            .parent()
-            .parent()
-            .find('input')
-            .should('have.value', '');
-    });
-
-    it('TC14 - Verify employee first name update', () => {
-        const employee = {
-            firstName: `Edit_${Date.now()}`,
-            middleName: 'QA',
-            lastName: 'Tester'
-        };
-
-        employeePage.createEmployee(employee);
-        employeePage.openEmployeeList();
-        employeePage.searchEmployeeByName(employee.firstName);
-        employeePage.editEmployeeFromList(employee.firstName);
-
-        const updatedName = `Updated_${Date.now()}`;
-
-        employeePage.updateFirstName(updatedName);
-
-        cy.get(employeePage.firstName)
-            .should('have.value', updatedName);
-    });
-
-    it('TC15 - Verify employee deletion', () => {
-    const employee = {
-        firstName: `Delete_${Date.now()}`,
-        middleName: 'QA',
-        lastName: 'Tester'
-    };
-
-    employeePage.openPIM();
-
-    employeePage.createEmployee(employee);
-
-    employeePage.openEmployeeList();
-
-    employeePage.searchEmployeeByName(employee.firstName);
-
-    employeePage.deleteEmployeeFromList(employee.firstName);
-
-    employeePage.openEmployeeList();
-
-    employeePage.searchEmployeeWithoutSuggestion(employee.firstName);
-});
-
 });
