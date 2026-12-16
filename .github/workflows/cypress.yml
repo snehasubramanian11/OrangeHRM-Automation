@@ -1,4 +1,4 @@
-name: Bondar Academy Cypress CI
+name: OrangeHRM Cypress CI
 
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: bondar-academy-test-reports
+          name: orangehrm-test-reports
           path: |
             cypress/reports/
             cypress/screenshots/
