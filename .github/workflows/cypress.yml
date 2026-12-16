@@ -1,3 +1,4 @@
+
 name: OrangeHRM Cypress CI
 
 on:
@@ -13,7 +14,7 @@ on:
 
 jobs:
   cypress-tests:
-    name: Run Cypress Tests
+    name: Run OrangeHRM Tests
     runs-on: ubuntu-24.04
 
     steps:
@@ -24,11 +25,24 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+
+      - name: Approve Cypress Install Script
+        run: npm config set allow-scripts cypress
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Verify Cypress Installation
+        run: npx cypress verify
 
       - name: Run Cypress Tests
         uses: cypress-io/github-action@v7
         with:
+          install: false
+          start: ''
           browser: chrome
+          headed: false
 
       - name: Upload Test Reports
         if: always()
